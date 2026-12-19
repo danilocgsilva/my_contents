@@ -25,7 +25,7 @@ class ContentRequest extends FormRequest
         return [
             'metadatas' => 'required|array|min:1',
             'metadatas.*.name' => 'required|string',
-            'metadatas.*.value' => 'required|string',
+            'metadatas.*.value' => ['required'],
         ];
     }
 

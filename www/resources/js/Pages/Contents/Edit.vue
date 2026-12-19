@@ -149,14 +149,14 @@ export default {
       }
     },
     submitForm() {
-      if (!this.metadataList.length) {
-        alert('Please add at least one metadata.');
-        return;
-      }
-
       const metadatas = this.metadataList
         .filter(meta => !meta.deleted)
         .map(meta => ({ name: meta.name, value: meta.value }));
+
+      if (!metadatas.length) {
+        alert('Please add at least one metadata.');
+        return;
+      }
 
       router.put(`/contents/${this.content.id}`, { metadatas }, {});
     }
