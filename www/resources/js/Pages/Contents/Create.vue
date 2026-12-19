@@ -48,7 +48,7 @@
                 </tr>
               </thead>
               <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                <tr v-for="metadata in metadataList" :key="metadata.id" :class="{ 'opacity-50': metadata.deleted }">
+                <tr v-for="metadata in metadataList" :key="metadata.id">
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                     {{ metadata.name }}
                   </td>
@@ -117,7 +117,6 @@ export default {
         id: this.nextId++,
         name: this.localMetaName.trim(),
         value: this.localMetaValue.trim() || this.localLongText.trim(),
-        deleted: false
       });
 
       this.localMetaName = '';
@@ -129,10 +128,7 @@ export default {
       }
     },
     removeMetadata(id) {
-      const metadata = this.metadataList.find(m => m.id === id);
-      if (metadata) {
-        metadata.deleted = !metadata.deleted;
-      }
+      this.metadataList = this.metadataList.filter(m => m.id !== id);
     },
     submitForm() {
       if (!this.metadataList.length) {
@@ -141,7 +137,6 @@ export default {
       }
 
       const formData = this.metadataList
-        .filter(meta => !meta.deleted)
         .map(meta => ({ name: meta.name, value: meta.value }));
 
       router.post(route('contents.store'), { metadatas: formData }, {

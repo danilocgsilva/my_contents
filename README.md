@@ -1,5 +1,7 @@
 # Development environment
 
+The first action you might do to make it work is to change the values from .env. For VITE_DEV_SERVER_URL and VITE_HOST entries you must know the current server ip and put there. The good news is that doing so, you can even develop remotely, but this step must not be skiped.
+
 The current setup environment is designed to run in a development setup.
 
 You will find the script `build_first_time.sh` to run to build the environment.
