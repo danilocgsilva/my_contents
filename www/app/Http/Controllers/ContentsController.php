@@ -13,9 +13,6 @@ use App\Views\Pagination;
 
 class ContentsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(ContentRepositoryInterface $contentRepository, Request $request)
     {
         if ($request->has('page')) {
@@ -29,10 +26,8 @@ class ContentsController extends Controller
                 ->paginateWithLengthAware($paginationNumber, 10)
         );
 
-        $contentsItems = $viewPagination->items;
-
         return Inertia::render('Contents/Index', [
-            'contents' => $contentsItems,
+            'contents' => $viewPagination->items,
             'nextPageUrl' => $viewPagination->nextPageUrl,
             'previousPageUrl' => $viewPagination->previousPageUrl,
             'currentPage' => $viewPagination->currentPage,
@@ -42,17 +37,34 @@ class ContentsController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    public function search(ContentRepositoryInterface $contentRepository, Request $request)
+    {
+        $term = $request->query('q', '');
+        $page = $request->query('page', 1);
+
+        $viewPagination = new Pagination(
+            $contentRepository->searchPaginate($term, $page, 10)
+        );
+
+        $baseUrl = route('contents.search') . '?q=' . urlencode($term);
+
+        return Inertia::render('Contents/Index', [
+            'contents' => $viewPagination->items,
+            'nextPageUrl' => $viewPagination->nextPageUrl ? $baseUrl . '&page=' . ($page + 1) : null,
+            'previousPageUrl' => $viewPagination->previousPageUrl ? $baseUrl . '&page=' . ($page - 1) : null,
+            'currentPage' => $viewPagination->currentPage,
+            'lastPage' => $viewPagination->lastPage,
+            'previousPageNumber' => $viewPagination->previousPageNumber,
+            'nextPageNumber' => $viewPagination->nextPageNumber,
+            'searchTerm' => $term,
+        ]);
+    }
+
     public function create()
     {
         return Inertia::render('Contents/Create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(ContentRequest $request)
     {
         $content = app(ContentInterface::class);
@@ -67,9 +79,6 @@ class ContentsController extends Controller
         return redirect()->route('contents.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Content $content)
     {
         $content->load('metadata');
@@ -80,9 +89,6 @@ class ContentsController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Content $content)
     {
         $content->load('metadata');
@@ -93,9 +99,6 @@ class ContentsController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(ContentRequest $request, Content $content, ContentRepositoryInterface $contentRepository)
     {
         $domainContent = app(ContentInterface::class);
@@ -112,9 +115,6 @@ class ContentsController extends Controller
         return redirect()->route('contents.index')->with('success', 'Content updated successfully');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id, ContentRepositoryInterface $contentRepositoryInterface)
     {
         $contentRepositoryInterface->delete($id);

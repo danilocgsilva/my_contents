@@ -2,6 +2,12 @@
   <AppLayout>
     <div
       class="max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden p-8">
+
+      <div v-if="searchTerm" class="mb-4 px-4 py-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg text-blue-800 dark:text-blue-200">
+        Showing search results for: <strong>{{ searchTerm }}</strong>
+        <a :href="route('contents.index')" class="ml-3 text-sm underline hover:text-blue-600">Clear</a>
+      </div>
+
       <h1 class="text-2xl font-bold mb-4">
         Contents Index Page
       </h1>
@@ -77,6 +83,10 @@ export default defineComponent({
     },
     previousPageNumber: {
       type: Number,
+      default: null
+    },
+    searchTerm: {
+      type: String,
       default: null
     },
   },
