@@ -8,6 +8,7 @@ use App\Models\MetaData as MetaDataModel;
 use App\Models\StringMetaData;
 use App\Models\IntegerMetaData;
 use App\Models\DatetimeMetaData;
+use App\Models\LongTextMetaData;
 use InvalidArgumentException;
 use DateTime;
 
@@ -20,7 +21,8 @@ class MetaData
     public function __construct(
         public readonly string $metaName,
         public readonly string|int|DateTime $metaValue,
-        public readonly int|null $id = null
+        public readonly int|null $id = null,
+        public readonly bool $isLongText = false
     ) {
     }
 
@@ -46,9 +48,13 @@ class MetaData
 
     public function toModel(): MetaDataModel
     {
-        switch (gettype($this->metaValue)) {
+        $type = $this->isLongText ? "longText" : gettype($this->metaValue);
+        switch ($type) {
             case "string":
                 $valueMetaData = StringMetaData::make(['value' => $this->metaValue]);
+                break;
+            case "longText":
+                $valueMetaData = LongTextMetaData::make(['value' => $this->metaValue]);
                 break;
             case "integer":
                 $valueMetaData = IntegerMetaData::make(['value' => $this->metaValue]);

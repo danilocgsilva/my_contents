@@ -117,6 +117,7 @@ export default {
         id: this.nextId++,
         name: this.localMetaName.trim(),
         value: this.localMetaValue.trim() || this.localLongText.trim(),
+        longText: !!this.localLongText.trim(),
       });
 
       this.localMetaName = '';
@@ -137,7 +138,7 @@ export default {
       }
 
       const formData = this.metadataList
-        .map(meta => ({ name: meta.name, value: meta.value }));
+        .map(meta => ({ name: meta.name, value: meta.value, longText: meta.longText ?? false }));
 
       router.post(route('contents.store'), { metadatas: formData }, {
         onSuccess: () => router.visit(route('contents.index'))

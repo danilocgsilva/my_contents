@@ -131,6 +131,7 @@ export default {
         id: this.nextId++,
         name: this.localMetaName.trim(),
         value: this.localMetaValue.trim() || this.localLongText.trim(),
+        longText: !!this.localLongText.trim(),
         deleted: false
       });
 
@@ -151,7 +152,7 @@ export default {
     submitForm() {
       const metadatas = this.metadataList
         .filter(meta => !meta.deleted)
-        .map(meta => ({ name: meta.name, value: meta.value }));
+        .map(meta => ({ name: meta.name, value: meta.value, longText: meta.longText ?? false }));
 
       if (!metadatas.length) {
         alert('Please add at least one metadata.');

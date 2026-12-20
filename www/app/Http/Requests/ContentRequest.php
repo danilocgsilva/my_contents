@@ -26,6 +26,7 @@ class ContentRequest extends FormRequest
             'metadatas' => 'required|array|min:1',
             'metadatas.*.name' => 'required|string',
             'metadatas.*.value' => ['required'],
+            'metadatas.*.longText' => 'boolean',
         ];
     }
 
@@ -43,7 +44,7 @@ class ContentRequest extends FormRequest
             } else {
                 $value = $requestMetadata['value'];
             }
-            $metadatas[] = new MetaData($requestMetadata['name'], $value);
+            $metadatas[] = new MetaData($requestMetadata['name'], $value, null, !empty($requestMetadata['longText']));
         }
 
         return $metadatas;
