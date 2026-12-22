@@ -10,8 +10,10 @@
                     var theme = stored || (prefersDark ? 'dark' : 'light');
                     if (theme === 'dark') {
                         document.documentElement.classList.add('dark');
+                        document.documentElement.style.backgroundColor = '#111827';
                     } else {
                         document.documentElement.classList.remove('dark');
+                        document.documentElement.style.backgroundColor = '#ffffff';
                     }
                 } catch (e) {
                     // If anything goes wrong, just don't block rendering
