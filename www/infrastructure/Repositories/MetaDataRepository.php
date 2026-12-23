@@ -51,8 +51,22 @@ class MetaDataRepository implements MetaDataRepositoryInterace, PaginatableInter
         return MetaData::where($field, $value)->get();
     }
 
-    public function paginate(int $perPage = 15, int $page = 1): LengthAwarePaginator
+    public function paginate(int $page, int $perPage): array
+    {
+        return MetaData::paginate($perPage, ['*'], 'page', $page)->items();
+    }
+
+    public function paginateWithLengthAware(int $page, int $perPage): LengthAwarePaginator
     {
         return MetaData::paginate($perPage, ['*'], 'page', $page);
+    }
+
+    public function metaSummary(): array
+    {
+        return MetaData::selectRaw('meta_name, COUNT(*) as occurrences')
+            ->groupBy('meta_name')
+            ->orderByDesc('occurrences')
+            ->get()
+            ->toArray();
     }
 }
