@@ -115,6 +115,7 @@ export default {
         id: index + 1, // or use a unique ID if available
         name: meta.metaName,
         value: meta.metaValue,
+        longText: !!meta.isLongText,
         deleted: false
       }));
       this.nextId = this.metadataList.length > 0 ? Math.max(...this.metadataList.map(m => m.id)) + 1 : 1;
