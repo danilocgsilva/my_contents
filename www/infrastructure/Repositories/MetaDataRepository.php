@@ -7,7 +7,7 @@ namespace Infrastructure\Repositories;
 use Domain\Interfaces\MetaDataRepositoryInterace;
 use Illuminate\Database\Eloquent\Collection;
 use App\Models\MetaData;
-use App\Models\StringMetaData;
+use App\Models\ProminentMeta;
 use Domain\Interfaces\PaginatableInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -63,10 +63,32 @@ class MetaDataRepository implements MetaDataRepositoryInterace, PaginatableInter
 
     public function metaSummary(): array
     {
+        $prominent = ProminentMeta::pluck('meta_name')->flip();
+
         return MetaData::selectRaw('meta_name, COUNT(*) as occurrences')
             ->groupBy('meta_name')
             ->orderByDesc('occurrences')
             ->get()
+            ->map(fn($row) => [
+                'meta_name'   => $row->meta_name,
+                'occurrences' => $row->occurrences,
+                'is_prominent' => $prominent->has($row->meta_name),
+            ])
             ->toArray();
+    }
+
+    public function toggleProminent(string $metaName): void
+    {
+        $existing = ProminentMeta::find($metaName);
+        if ($existing) {
+            $existing->delete();
+        } else {
+            ProminentMeta::create(['meta_name' => $metaName]);
+        }
+    }
+
+    public function prominentMetaNames(): array
+    {
+        return ProminentMeta::pluck('meta_name')->toArray();
     }
 }

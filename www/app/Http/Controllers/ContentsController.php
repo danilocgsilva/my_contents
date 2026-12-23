@@ -10,10 +10,11 @@ use App\Http\Requests\ContentRequest;
 use App\Models\Content;
 use Domain\Interfaces\ContentRepositoryInterface;
 use App\Views\Pagination;
+use Infrastructure\Repositories\MetaDataRepository;
 
 class ContentsController extends Controller
 {
-    public function index(ContentRepositoryInterface $contentRepository, Request $request)
+    public function index(ContentRepositoryInterface $contentRepository, MetaDataRepository $metaDataRepository, Request $request)
     {
         if ($request->has('page')) {
             session(['pagination_number' => $request->query('page')]);
@@ -26,6 +27,8 @@ class ContentsController extends Controller
                 ->paginateWithLengthAware($paginationNumber, 10)
         );
 
+        $prominentMetaNames = $metaDataRepository->prominentMetaNames();
+
         return Inertia::render('Contents/Index', [
             'contents' => $viewPagination->items,
             'nextPageUrl' => $viewPagination->nextPageUrl,
@@ -34,10 +37,11 @@ class ContentsController extends Controller
             'lastPage' => $viewPagination->lastPage,
             'previousPageNumber' => $viewPagination->previousPageNumber,
             'nextPageNumber' => $viewPagination->nextPageNumber,
+            'prominentMetaNames' => $prominentMetaNames,
         ]);
     }
 
-    public function search(ContentRepositoryInterface $contentRepository, Request $request)
+    public function search(ContentRepositoryInterface $contentRepository, MetaDataRepository $metaDataRepository, Request $request)
     {
         $term = $request->query('q', '');
         $page = $request->query('page', 1);
@@ -47,6 +51,7 @@ class ContentsController extends Controller
         );
 
         $baseUrl = route('contents.search') . '?q=' . urlencode($term);
+        $prominentMetaNames = $metaDataRepository->prominentMetaNames();
 
         return Inertia::render('Contents/Index', [
             'contents' => $viewPagination->items,
@@ -57,6 +62,7 @@ class ContentsController extends Controller
             'previousPageNumber' => $viewPagination->previousPageNumber,
             'nextPageNumber' => $viewPagination->nextPageNumber,
             'searchTerm' => $term,
+            'prominentMetaNames' => $prominentMetaNames,
         ]);
     }
 

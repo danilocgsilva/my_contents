@@ -13,10 +13,11 @@
       </h1>
       <ul class="divide-y divide-gray-200 dark:divide-gray-700">
         <ContentEntry
-          v-for="content in contents" 
+          v-for="content in contents"
           :content="content"
           :key="content.id"
           :metaDatas="content.metaDatas"
+          :prominentMetaNames="prominentMetaNames"
         >
           <template #actions>
             <ButtonAnchor :href="route('contents.show', { content: content.id })">
@@ -60,6 +61,10 @@ export default defineComponent({
     contents: {
       type: Object as () => Content[],
       required: true
+    },
+    prominentMetaNames: {
+      type: Array as () => string[],
+      default: () => []
     },
     nextPageUrl: {
       type: String,

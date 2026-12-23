@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Infrastructure\Repositories\MetaDataRepository;
 
@@ -14,5 +15,12 @@ class MetaManagerController extends Controller
         return Inertia::render('MetaManager/Index', [
             'metas' => $this->metaDataRepository->metaSummary(),
         ]);
+    }
+
+    public function toggleProminent(Request $request)
+    {
+        $request->validate(['meta_name' => 'required|string']);
+        $this->metaDataRepository->toggleProminent($request->input('meta_name'));
+        return redirect()->route('meta-manager.index');
     }
 }
