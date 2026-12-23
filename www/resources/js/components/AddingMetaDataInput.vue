@@ -28,7 +28,7 @@
             v-model="isLongText"
             tabindex="4"
             class="mr-2"
-            @input="$emit('update:isLongText', ($event.target as HTMLInputElement).value)"
+            @change="onToggle"
           >
           <label for="long-text" class="text-sm text-gray-600 dark:text-gray-300">Long text</label>
         </div>
@@ -77,11 +77,25 @@ export default defineComponent({
     },
     metaValue: {
       type: String as PropType<string>,
-      required: false
+      required: false,
+      default: ''
     },
     longText: {
       type: String as PropType<string>,
-      required: false
+      required: false,
+      default: ''
+    }
+  },
+  emits: ['update:metaName', 'update:metaValue', 'update:longText'],
+  methods: {
+    onToggle() {
+      if (this.isLongText) {
+        this.$emit('update:longText', this.metaValue)
+        this.$emit('update:metaValue', '')
+      } else {
+        this.$emit('update:metaValue', this.longText)
+        this.$emit('update:longText', '')
+      }
     }
   }
 })
