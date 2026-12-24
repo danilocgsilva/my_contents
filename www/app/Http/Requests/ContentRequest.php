@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Domain\MetaData;
 use Infrastructure\Repositories\MetaDataRepository;
 
@@ -28,14 +30,17 @@ class ContentRequest extends FormRequest
         $relationMetaNames = app(MetaDataRepository::class)->relationMetaNames();
 
         $rules = [
-            'metadatas'          => 'required|array|min:1',
-            'metadatas.*.name'   => 'required|string',
-            'metadatas.*.value'  => ['required'],
-            'metadatas.*.longText' => 'boolean',
+            'metadatas'              => 'required|array|min:1',
+            'metadatas.*.name'       => 'required|string',
+            'metadatas.*.longText'   => 'boolean',
+            'metadatas.*.isFile'     => 'boolean',
+            // value is required only when no file is being uploaded
+            'metadatas.*.value'      => ['nullable'],
+            'metadatas.*.file'       => ['nullable', 'file', 'max:102400'], // 100 MB
         ];
 
         foreach ($this->input('metadatas', []) as $index => $meta) {
-        if (in_array($meta['name'] ?? '', $relationMetaNames)) {
+            if (in_array($meta['name'] ?? '', $relationMetaNames)) {
                 $rules["metadatas.{$index}.value"] = ['required', 'integer', 'exists:contents,id'];
             }
         }
@@ -44,20 +49,55 @@ class ContentRequest extends FormRequest
     }
 
     /**
-     * Summary of getMetaDatas
      * @return MetaData[]
      */
     public function getMetaDatas(): array
     {
         $metadatas = [];
-        foreach ($this->metadatas as $requestMetadata) {
-            $value = null;
-            if (filter_var($requestMetadata['value'], FILTER_VALIDATE_INT)) {
-                $value = (int) $requestMetadata['value'];
-            } else {
-                $value = $requestMetadata['value'];
+
+        foreach ($this->metadatas as $index => $requestMetadata) {
+            $isFile = !empty($requestMetadata['isFile']);
+
+            if ($isFile) {
+                $uploadedFile = $this->file("metadatas.{$index}.file");
+
+                if ($uploadedFile && $uploadedFile->isValid()) {
+                    $path = $uploadedFile->storeAs(
+                        'content-files',
+                        Str::uuid() . '.' . $uploadedFile->getClientOriginalExtension(),
+                        'public'
+                    );
+
+                    $fileAttrs = json_encode([
+                        'disk'          => 'public',
+                        'path'          => $path,
+                        'original_name' => $uploadedFile->getClientOriginalName(),
+                        'mime_type'     => $uploadedFile->getMimeType(),
+                        'size'          => $uploadedFile->getSize(),
+                    ]);
+
+                    $metadatas[] = new MetaData(
+                        $requestMetadata['name'],
+                        $fileAttrs,
+                        null,
+                        false,
+                        true
+                    );
+                }
+                continue;
             }
-            $metadatas[] = new MetaData($requestMetadata['name'], $value, null, !empty($requestMetadata['longText']));
+
+            $value = $requestMetadata['value'] ?? '';
+            if (filter_var($value, FILTER_VALIDATE_INT)) {
+                $value = (int) $value;
+            }
+
+            $metadatas[] = new MetaData(
+                $requestMetadata['name'],
+                $value,
+                null,
+                !empty($requestMetadata['longText'])
+            );
         }
 
         return $metadatas;

@@ -19,7 +19,13 @@ class Content extends Model
     {
         $domainContent = app(ContentInterface::class);
         foreach ($this->metadata as $metaData) {
-            $metaDataDomain = new DomainMetaData($metaData->meta_name, $metaData->value, $metaData->id, $metaData->valueable_type === \App\Models\LongTextMetaData::class);
+            $metaDataDomain = new DomainMetaData(
+                $metaData->meta_name,
+                $metaData->value,
+                $metaData->id,
+                $metaData->valueable_type === \App\Models\LongTextMetaData::class,
+                $metaData->valueable_type === \App\Models\FileMetaData::class
+            );
             $domainContent->addMeta($metaDataDomain);
         }
         // $domainContent->makeMetaDatasAvailableAsProperty();

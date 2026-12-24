@@ -14,6 +14,7 @@
               :iconRenderMetaNames="iconRenderMetaNames"
               :metaTermsMap="metaTermsMap"
             />
+            <FilePreview v-else-if="metadata.isFile" :url="String(metadata.metaValue)" prominent />
             <span v-else class="text-base font-bold text-gray-900 dark:text-gray-100">{{ metadata.metaValue }}</span>
           </template>
           <template v-else>
@@ -27,6 +28,7 @@
               :iconRenderMetaNames="iconRenderMetaNames"
               :metaTermsMap="metaTermsMap"
             />
+            <FilePreview v-else-if="metadata.isFile" :url="String(metadata.metaValue)" />
             <span v-else class="text-sm text-gray-600 dark:text-gray-400">{{ metadata.metaValue }}</span>
           </template>
           <img v-if="iconForMeta(metadata.metaName, String(metadata.metaValue))" :src="iconForMeta(metadata.metaName, String(metadata.metaValue))" class="w-8 h-8 object-contain" />
@@ -40,20 +42,20 @@
 </template>
 
 <script setup lang="ts">
-
 import { computed } from 'vue'
-import { MetaData } from '../types/MetaData';
-import { Content } from '../types/Content';
-import RelationLink from './RelationLink.vue';
+import { MetaData } from '../types/MetaData'
+import { Content } from '../types/Content'
+import RelationLink from './RelationLink.vue'
+import FilePreview from './FilePreview.vue'
 
 const props = defineProps<{
-  metaDatas: MetaData[];
-  content: Content;
-  prominentMetaNames?: string[];
-  iconRenderMetaNames?: string[];
-  metaTermsMap?: Record<string, string>;
-  relationMetaNames?: string[];
-}>();
+  metaDatas: MetaData[]
+  content: Content
+  prominentMetaNames?: string[]
+  iconRenderMetaNames?: string[]
+  metaTermsMap?: Record<string, string>
+  relationMetaNames?: string[]
+}>()
 
 const sortedMetaDatas = computed(() => {
   return [...props.metaDatas].sort((a, b) => {
@@ -74,5 +76,4 @@ function iconForMeta(metaName: string, value: string): string | null {
 function toHtmlNewlines(value: string): string {
   return value.split('\n').join('<br>')
 }
-
 </script>

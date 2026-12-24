@@ -7,6 +7,8 @@ namespace Infrastructure\Repositories;
 use Domain\Interfaces\ContentRepositoryInterface;
 use Domain\Content as DomainContent;
 use App\Models\Content;
+use App\Models\FileMetaData;
+use App\Models\MetaData as MetaDataModel;
 use Domain\MetaData;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -56,16 +58,35 @@ class ContentRepository implements ContentRepositoryInterface
 
         $metadataTables = array_filter($allTables, fn($t) => $t !== 'metadata_metadata');
 
+        // Tables whose searchable text is not stored in a `value` column.
+        // file_metadata exposes the uploaded file's original name instead.
+        $searchableColumnsByTable = [
+            'file_metadata' => ['original_name'],
+        ];
+
         $contentIds = collect();
         foreach ($metadataTables as $table) {
-            $ids = DB::table($table)
-                ->join('metadata', function ($join) use ($table) {
+            $modelClass = $this->tableToModelClass($table);
+            if (!class_exists($modelClass)) {
+                continue;
+            }
+
+            $query = DB::table($table)
+                ->join('metadata', function ($join) use ($table, $modelClass) {
                     $join->on("{$table}.id", '=', 'metadata.valueable_id')
-                         ->where('metadata.valueable_type', '=', $this->tableToModelClass($table));
-                })
-                ->where("{$table}.value", 'LIKE', "%{$term}%")
-                ->pluck('metadata.content_id');
-            $contentIds = $contentIds->merge($ids);
+                         ->where('metadata.valueable_type', '=', $modelClass);
+                });
+
+            $columns = $searchableColumnsByTable[$table] ?? ['value'];
+            $query->where(function ($where) use ($table, $columns, $term) {
+                foreach ($columns as $column) {
+                    $where->orWhere("{$table}.{$column}", 'LIKE', "%{$term}%");
+                }
+            });
+
+            $contentIds = $contentIds->merge(
+                $query->pluck('metadata.content_id')
+            );
         }
 
         return Content::with('metadata.valueable')
@@ -83,6 +104,7 @@ class ContentRepository implements ContentRepositoryInterface
             'boolean_metadata'   => \App\Models\BooleanMetaData::class,
             'datetime_metadata'  => \App\Models\DatetimeMetaData::class,
             'long_text_metadata' => \App\Models\LongTextMetaData::class,
+            'file_metadata'      => \App\Models\FileMetaData::class,
         ];
         return $map[$table] ?? $table;
     }
@@ -106,6 +128,7 @@ class ContentRepository implements ContentRepositoryInterface
         if ($content) {
             $metadatas = $content->metadata;
             foreach ($metadatas as $metadata) {
+                // FileMetaData::deleting event removes the file from disk automatically.
                 $metadata->valueable()->delete();
                 $metadata->delete();
             }
@@ -123,16 +146,10 @@ class ContentRepository implements ContentRepositoryInterface
     {
         $persistingModel = Content::create();
 
-        $contentMetaDatas = $content->metaDatas;
-        array_walk($contentMetaDatas, function (MetaData $metaData) use ($persistingModel) {
+        foreach ($content->metaDatas as $metaData) {
             $metaData->setContentId($persistingModel->id);
-            $metaDataModel = $metaData->toModel();
-
-            /** @var \App\Models\StringMetaData|\App\Models\IntegerMetaData */
-            $metaDataValueModel = $metaDataModel->valueable;
-            $metaDataValueModel->save();
-            $metaDataValueModel->metadata()->save($metaDataModel);
-        });
+            $this->persistMetaData($metaData, $persistingModel->id);
+        }
     }
 
     public function rememberIds(): self
@@ -147,16 +164,36 @@ class ContentRepository implements ContentRepositoryInterface
         $dbContent = Content::find($contentId);
 
         foreach ($dbContent->metadata as $metadata) {
+            // FileMetaData::deleting event removes the file from disk automatically.
             $metadata->valueable()->delete();
             $metadata->delete();
         }
 
         foreach ($domainContent->metaDatas as $metaData) {
             $metaData->setContentId($dbContent->id);
-            $metaDataModel = $metaData->toModel();
-            $metaDataValueModel = $metaDataModel->valueable;
-            $metaDataValueModel->save();
-            $metaDataValueModel->metadata()->save($metaDataModel);
+            $this->persistMetaData($metaData, $dbContent->id);
         }
+    }
+
+    private function persistMetaData(MetaData $metaData, int $contentId): void
+    {
+        if ($metaData->isFile) {
+            // metaValue is a JSON-encoded string carrying the FileMetaData attributes
+            // set by ContentRequest after storing the uploaded file on disk.
+            $fileAttrs = json_decode($metaData->metaValue, true);
+            $fileModel = FileMetaData::create($fileAttrs);
+            $metaDataModel = new MetaDataModel([
+                'meta_name'  => $metaData->metaName,
+                'content_id' => $contentId,
+            ]);
+            $fileModel->metadata()->save($metaDataModel);
+            return;
+        }
+
+        $metaDataModel = $metaData->toModel();
+        /** @var \App\Models\StringMetaData|\App\Models\IntegerMetaData|\App\Models\LongTextMetaData|\App\Models\DatetimeMetaData */
+        $metaDataValueModel = $metaDataModel->valueable;
+        $metaDataValueModel->save();
+        $metaDataValueModel->metadata()->save($metaDataModel);
     }
 }
