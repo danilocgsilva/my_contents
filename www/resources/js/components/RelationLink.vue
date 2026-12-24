@@ -55,6 +55,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import { Content } from '../types/Content'
 import { MetaData } from '../types/MetaData'
@@ -72,6 +73,8 @@ const loading = ref(false)
 const error = ref(false)
 const relatedContent = ref<Content | null>(null)
 let leaveTimer: ReturnType<typeof setTimeout> | null = null
+
+const page = usePage()
 
 const sortedMetaDatas = computed(() => {
   if (!relatedContent.value) return []
@@ -92,10 +95,11 @@ async function onEnter() {
   if (relatedContent.value || loading.value) return
   loading.value = true
   error.value = false
+  const headers: Record<string, string> = { 'X-Inertia': 'true', 'Accept': 'application/json' }
+  if (page.version) headers['X-Inertia-Version'] = page.version
+
   try {
-    const res = await fetch(route('contents.show', { content: props.contentId }), {
-      headers: { 'X-Inertia': 'true', 'X-Inertia-Version': '', 'Accept': 'application/json' }
-    })
+    const res = await fetch(route('contents.show', { content: props.contentId }), { headers })
     if (!res.ok) throw new Error()
     const json = await res.json()
     relatedContent.value = json.props.content as Content
