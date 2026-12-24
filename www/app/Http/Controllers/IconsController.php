@@ -21,7 +21,7 @@ class IconsController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'file' => 'required|image|max:2048',
+            'file' => 'required|file|mimes:jpeg,png,gif,webp,svg|max:2048',
         ]);
 
         $this->iconRepository->store($request->input('name'), $request->file('file'));
