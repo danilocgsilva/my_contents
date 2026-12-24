@@ -9,7 +9,7 @@
 
       <form class="space-y-6">
         <AddingMetaDataInput v-model:metaName="localMetaName" v-model:metaValue="localMetaValue"
-          v-model:longText="localLongText" />
+          v-model:longText="localLongText" :relationMetaNames="relationMetaNames" />
 
         <button type="button"
           class="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition flex items-center justify-center gap-2"
@@ -48,12 +48,14 @@
                 </tr>
               </thead>
               <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                <tr v-for="metadata in metadataList" :key="metadata.id">
+                <tr v-for="(metadata, index) in metadataList" :key="metadata.id"
+                  :class="rowErrors[index] ? 'bg-red-50 dark:bg-red-900/20' : ''">
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                     {{ metadata.name }}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
-                    {{ metadata.value }}
+                    <span>{{ metadata.value }}</span>
+                    <p v-if="rowErrors[index]" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ rowErrors[index] }}</p>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button type="button" @click="removeMetadata(metadata.id)"
@@ -85,17 +87,37 @@
   </AppLayout>
 </template>
 
-<script>
+<script lang="ts">
 
 import AppLayout from '../../Layouts/AppLayout.vue'
 import AddingMetaDataInput from '../../components/AddingMetaDataInput.vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 export default {
   name: 'ContentsCreate',
   components: {
     AppLayout,
     AddingMetaDataInput
+  },
+  props: {
+    relationMetaNames: {
+      type: Array as () => string[],
+      default: () => []
+    }
+  },
+  setup() {
+    const page = usePage();
+    const errors = computed(() => page.props.errors as Record<string, string>);
+    const rowErrors = computed(() => {
+      const map: Record<number, string> = {};
+      for (const key in errors.value) {
+        const match = key.match(/^metadatas\.(\d+)\.value$/);
+        if (match) map[Number(match[1])] = errors.value[key];
+      }
+      return map;
+    });
+    return { errors, rowErrors };
   },
   data() {
     return {

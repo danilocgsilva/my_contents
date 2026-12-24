@@ -17,6 +17,13 @@ class MetaManagerController extends Controller
         ]);
     }
 
+    public function toggleRelation(Request $request)
+    {
+        $request->validate(['meta_name' => 'required|string']);
+        $this->metaDataRepository->toggleRelation($request->input('meta_name'));
+        return redirect()->route('meta-manager.index');
+    }
+
     public function toggleProminent(Request $request)
     {
         $request->validate(['meta_name' => 'required|string']);

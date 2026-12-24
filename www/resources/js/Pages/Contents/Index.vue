@@ -20,6 +20,7 @@
           :prominentMetaNames="prominentMetaNames"
           :iconRenderMetaNames="iconRenderMetaNames"
           :metaTermsMap="metaTermsMap"
+          :relationMetaNames="relationMetaNames"
         >
           <template #actions>
             <ButtonAnchor :href="route('contents.show', { content: content.id })">
@@ -75,6 +76,10 @@ export default defineComponent({
     metaTermsMap: {
       type: Object as () => Record<string, string>,
       default: () => ({})
+    },
+    relationMetaNames: {
+      type: Array as () => string[],
+      default: () => []
     },
     nextPageUrl: {
       type: String,

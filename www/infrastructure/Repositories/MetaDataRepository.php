@@ -66,7 +66,7 @@ class MetaDataRepository implements MetaDataRepositoryInterace, PaginatableInter
     public function metaSummary(): array
     {
         $prominent = ProminentMeta::pluck('meta_name')->flip();
-        $settings  = MetaSetting::pluck('render_icon', 'meta_name');
+        $settings  = MetaSetting::all()->keyBy('meta_name');
 
         return MetaData::selectRaw('meta_name, COUNT(*) as occurrences')
             ->groupBy('meta_name')
@@ -76,9 +76,24 @@ class MetaDataRepository implements MetaDataRepositoryInterace, PaginatableInter
                 'meta_name'    => $row->meta_name,
                 'occurrences'  => $row->occurrences,
                 'is_prominent' => $prominent->has($row->meta_name),
-                'render_icon'  => (bool) ($settings[$row->meta_name] ?? false),
+                'render_icon'  => (bool) ($settings[$row->meta_name]?->render_icon ?? false),
+                'is_relation'  => (bool) ($settings[$row->meta_name]?->is_relation ?? false),
             ])
             ->toArray();
+    }
+
+    public function toggleRelation(string $metaName): void
+    {
+        $setting = MetaSetting::firstOrCreate(
+            ['meta_name' => $metaName],
+            ['render_icon' => false, 'is_relation' => false]
+        );
+        $setting->update(['is_relation' => !$setting->is_relation]);
+    }
+
+    public function relationMetaNames(): array
+    {
+        return MetaSetting::where('is_relation', true)->pluck('meta_name')->toArray();
     }
 
     public function toggleRenderIcon(string $metaName): void

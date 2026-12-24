@@ -2,12 +2,15 @@
   <AppLayout>
     <div
       class="max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden p-8">
-      <h1 class="text-2xl font-bold mb-4">
-        The content
-      </h1>
-
       <ul class="divide-y divide-gray-200 dark:divide-gray-700">
-        <ContentEntry :content="content" :metaDatas="content.metaDatas">
+        <ContentEntry
+          :content="content"
+          :metaDatas="content.metaDatas"
+          :relationMetaNames="relationMetaNames"
+          :prominentMetaNames="prominentMetaNames"
+          :iconRenderMetaNames="iconRenderMetaNames"
+          :metaTermsMap="metaTermsMap"
+        >
           <template #actions>
             <div class="flex items-center gap-2">
               <ButtonAnchor :href="route('contents.edit', { content: content })">
@@ -45,7 +48,23 @@ export default {
   },
   props: {
     content: Object,
-    csrfToken: String
+    csrfToken: String,
+    relationMetaNames: {
+      type: Array,
+      default: () => []
+    },
+    prominentMetaNames: {
+      type: Array,
+      default: () => []
+    },
+    iconRenderMetaNames: {
+      type: Array,
+      default: () => []
+    },
+    metaTermsMap: {
+      type: Object,
+      default: () => ({})
+    }
   },
   methods: {
     confirmDelete(event) {

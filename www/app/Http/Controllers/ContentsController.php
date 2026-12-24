@@ -30,6 +30,7 @@ class ContentsController extends Controller
         $prominentMetaNames = $metaDataRepository->prominentMetaNames();
         $iconRenderMetaNames = $metaDataRepository->iconRenderMetaNames();
         $metaTermsMap = $metaDataRepository->metaTermsMap();
+        $relationMetaNames = $metaDataRepository->relationMetaNames();
 
         return Inertia::render('Contents/Index', [
             'contents' => $viewPagination->items,
@@ -42,6 +43,7 @@ class ContentsController extends Controller
             'prominentMetaNames' => $prominentMetaNames,
             'iconRenderMetaNames' => $iconRenderMetaNames,
             'metaTermsMap' => $metaTermsMap,
+            'relationMetaNames' => $relationMetaNames,
         ]);
     }
 
@@ -58,6 +60,7 @@ class ContentsController extends Controller
         $prominentMetaNames = $metaDataRepository->prominentMetaNames();
         $iconRenderMetaNames = $metaDataRepository->iconRenderMetaNames();
         $metaTermsMap = $metaDataRepository->metaTermsMap();
+        $relationMetaNames = $metaDataRepository->relationMetaNames();
 
         return Inertia::render('Contents/Index', [
             'contents' => $viewPagination->items,
@@ -71,12 +74,15 @@ class ContentsController extends Controller
             'prominentMetaNames' => $prominentMetaNames,
             'iconRenderMetaNames' => $iconRenderMetaNames,
             'metaTermsMap' => $metaTermsMap,
+            'relationMetaNames' => $relationMetaNames,
         ]);
     }
 
-    public function create()
+    public function create(MetaDataRepository $metaDataRepository)
     {
-        return Inertia::render('Contents/Create');
+        return Inertia::render('Contents/Create', [
+            'relationMetaNames' => $metaDataRepository->relationMetaNames(),
+        ]);
     }
 
     public function store(ContentRequest $request)
@@ -93,23 +99,28 @@ class ContentsController extends Controller
         return redirect()->route('contents.index');
     }
 
-    public function show(Content $content)
+    public function show(Content $content, MetaDataRepository $metaDataRepository)
     {
         $content->load('metadata');
         $domainContent = $content->toDomainWithIds();
         return Inertia::render('Contents/Show', [
-            'content' => $domainContent,
-            'csrfToken' => csrf_token(),
+            'content'            => $domainContent,
+            'csrfToken'          => csrf_token(),
+            'relationMetaNames'  => $metaDataRepository->relationMetaNames(),
+            'prominentMetaNames' => $metaDataRepository->prominentMetaNames(),
+            'iconRenderMetaNames'=> $metaDataRepository->iconRenderMetaNames(),
+            'metaTermsMap'       => $metaDataRepository->metaTermsMap(),
         ]);
     }
 
-    public function edit(Content $content)
+    public function edit(Content $content, MetaDataRepository $metaDataRepository)
     {
         $content->load('metadata');
         $content = $content->toDomainWithIds();
         return Inertia::render('Contents/Edit', [
             'content' => $content,
             'csrfToken' => csrf_token(),
+            'relationMetaNames' => $metaDataRepository->relationMetaNames(),
         ]);
     }
 

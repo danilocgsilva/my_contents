@@ -12,7 +12,7 @@
         tabindex="1"
         class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
         placeholder="Ex: name"
-        @input="$emit('update:metaName', ($event.target as HTMLInputElement).value)"
+        @input="$emit('update:metaName', $event.target.value)"
       >
     </div>
 
@@ -28,12 +28,29 @@
             v-model="isLongText"
             tabindex="4"
             class="mr-2"
+            :disabled="isRelation"
             @change="onToggle"
           >
           <label for="long-text" class="text-sm text-gray-600 dark:text-gray-300">Long text</label>
         </div>
       </div>
+
+      <template v-if="isRelation">
+        <input
+          type="number"
+          id="meta-value"
+          :value="metaValue"
+          tabindex="2"
+          class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+          placeholder="Content ID"
+          min="1"
+          step="1"
+          @input="$emit('update:metaValue', $event.target.value)"
+        >
+        <p class="mt-1 text-xs text-purple-500 dark:text-purple-400">This meta is a relation — enter an existing content ID.</p>
+      </template>
       
+      <template v-else>
       <input
         v-if="!isLongText" 
         type="text" 
@@ -42,7 +59,7 @@
         tabindex="2"
         class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
         placeholder="Value here" 
-        @input="$emit('update:metaValue', ($event.target as HTMLInputElement).value)"
+        @input="$emit('update:metaValue', $event.target.value)"
       >
 
       <textarea
@@ -52,8 +69,9 @@
         tabindex="3"
         class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
         placeholder="Enter long text here..."
-        @input="$emit('update:longText', ($event.target as HTMLInputElement).value)" :value="longText"
+        @input="$emit('update:longText', $event.target.value)" :value="longText"
       ></textarea>
+      </template>
     </div>
 
   </div>
@@ -61,7 +79,7 @@
 
 <script lang="ts">
 
-import { defineComponent, type PropType } from 'vue'
+import { defineComponent, computed, type PropType } from 'vue'
 
 export default defineComponent({
   name: 'AddingMetaDataInput',
@@ -84,9 +102,18 @@ export default defineComponent({
       type: String as PropType<string>,
       required: false,
       default: ''
+    },
+    relationMetaNames: {
+      type: Array as PropType<string[]>,
+      default: () => []
     }
   },
   emits: ['update:metaName', 'update:metaValue', 'update:longText'],
+  computed: {
+    isRelation(): boolean {
+      return this.relationMetaNames.includes(this.metaName.trim())
+    }
+  },
   methods: {
     onToggle() {
       if (this.isLongText) {

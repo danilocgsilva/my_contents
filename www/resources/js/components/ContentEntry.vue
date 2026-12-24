@@ -6,11 +6,17 @@
         <li v-for="metadata in sortedMetaDatas" v-bind:key="metadata.metaName" :class="['flex gap-2', metadata.isLongText ? 'items-start' : 'items-center']">
           <template v-if="prominentMetaNames?.includes(metadata.metaName)">
             <span class="text-base font-bold text-gray-700 dark:text-gray-200">{{ metadata.metaName }}:</span>
-            <span class="text-base font-bold text-gray-900 dark:text-gray-100">{{ metadata.metaValue }}</span>
+            <a v-if="relationMetaNames?.includes(metadata.metaName)" :href="route('contents.show', { content: metadata.metaValue })" class="text-base font-bold text-blue-600 dark:text-blue-400 hover:underline">
+              #{{ metadata.metaValue }}
+            </a>
+            <span v-else class="text-base font-bold text-gray-900 dark:text-gray-100">{{ metadata.metaValue }}</span>
           </template>
           <template v-else>
             <span class="text-sm text-gray-400">{{ metadata.metaName }}:</span>
             <span v-if="metadata.isLongText" class="text-sm text-gray-600 dark:text-gray-400" v-html="toHtmlNewlines(metadata.metaValue)"></span>
+            <a v-else-if="relationMetaNames?.includes(metadata.metaName)" :href="route('contents.show', { content: metadata.metaValue })" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              #{{ metadata.metaValue }}
+            </a>
             <span v-else class="text-sm text-gray-600 dark:text-gray-400">{{ metadata.metaValue }}</span>
           </template>
           <img v-if="iconForMeta(metadata.metaName, String(metadata.metaValue))" :src="iconForMeta(metadata.metaName, String(metadata.metaValue))" class="w-8 h-8 object-contain" />
@@ -26,6 +32,7 @@
 <script setup lang="ts">
 
 import { computed } from 'vue'
+import { route } from 'ziggy-js'
 import { MetaData } from '../types/MetaData';
 import { Content } from '../types/Content';
 
@@ -35,6 +42,7 @@ const props = defineProps<{
   prominentMetaNames?: string[];
   iconRenderMetaNames?: string[];
   metaTermsMap?: Record<string, string>;
+  relationMetaNames?: string[];
 }>();
 
 const sortedMetaDatas = computed(() => {

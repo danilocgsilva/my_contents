@@ -4,30 +4,43 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Domain\MetaData;
+use Infrastructure\Repositories\MetaDataRepository;
 
 class ContentRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
+    public function messages(): array
+    {
+        $messages = [];
+        foreach ($this->input('metadatas', []) as $index => $meta) {
+            $messages["metadatas.{$index}.value.exists"]  = 'The content ID must exist in the database!';
+            $messages["metadatas.{$index}.value.integer"] = 'The content ID must exist in the database!';
+        }
+        return $messages;
+    }
+
     public function rules(): array
     {
-        return [
-            'metadatas' => 'required|array|min:1',
-            'metadatas.*.name' => 'required|string',
-            'metadatas.*.value' => ['required'],
+        $relationMetaNames = app(MetaDataRepository::class)->relationMetaNames();
+
+        $rules = [
+            'metadatas'          => 'required|array|min:1',
+            'metadatas.*.name'   => 'required|string',
+            'metadatas.*.value'  => ['required'],
             'metadatas.*.longText' => 'boolean',
         ];
+
+        foreach ($this->input('metadatas', []) as $index => $meta) {
+        if (in_array($meta['name'] ?? '', $relationMetaNames)) {
+                $rules["metadatas.{$index}.value"] = ['required', 'integer', 'exists:contents,id'];
+            }
+        }
+
+        return $rules;
     }
 
     /**
