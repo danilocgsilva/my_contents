@@ -3,7 +3,7 @@
     <div class="flex flex-col items-start gap-2">
       <span class="text-xs text-gray-400 dark:text-gray-500">#{{ content.id }}</span>
       <ul class="space-y-1">
-        <li v-for="metadata in sortedMetaDatas" v-bind:key="metadata.metaName" class="flex items-start gap-2">
+        <li v-for="metadata in sortedMetaDatas" v-bind:key="metadata.metaName" :class="['flex gap-2', metadata.isLongText ? 'items-start' : 'items-center']">
           <template v-if="prominentMetaNames?.includes(metadata.metaName)">
             <span class="text-base font-bold text-gray-700 dark:text-gray-200">{{ metadata.metaName }}:</span>
             <span class="text-base font-bold text-gray-900 dark:text-gray-100">{{ metadata.metaValue }}</span>
