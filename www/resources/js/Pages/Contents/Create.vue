@@ -53,11 +53,11 @@
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                     {{ metadata.name }}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
-                    <span>{{ metadata.value }}</span>
+                  <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-300 max-w-xs align-top">
+                    <div class="max-h-24 overflow-y-auto break-words">{{ metadata.value }}</div>
                     <p v-if="rowErrors[index]" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ rowErrors[index] }}</p>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium align-top">
                     <button type="button" @click="removeMetadata(metadata.id)"
                       class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 transition">
                       Remove

@@ -110,6 +110,7 @@ class ContentsController extends Controller
             'prominentMetaNames' => $metaDataRepository->prominentMetaNames(),
             'iconRenderMetaNames'=> $metaDataRepository->iconRenderMetaNames(),
             'metaTermsMap'       => $metaDataRepository->metaTermsMap(),
+            'indexPage'          => session('pagination_number', 1),
         ]);
     }
 
@@ -118,9 +119,10 @@ class ContentsController extends Controller
         $content->load('metadata');
         $content = $content->toDomainWithIds();
         return Inertia::render('Contents/Edit', [
-            'content' => $content,
-            'csrfToken' => csrf_token(),
+            'content'           => $content,
+            'csrfToken'         => csrf_token(),
             'relationMetaNames' => $metaDataRepository->relationMetaNames(),
+            'indexPage'         => session('pagination_number', 1),
         ]);
     }
 
@@ -137,7 +139,7 @@ class ContentsController extends Controller
             $contentRepository->update($domainContent);
         });
 
-        return redirect()->route('contents.index')->with('success', 'Content updated successfully');
+        return redirect()->route('contents.show', ['content' => $content->id])->with('success', 'Content updated successfully');
     }
 
     public function destroy(string $id, ContentRepositoryInterface $contentRepositoryInterface)

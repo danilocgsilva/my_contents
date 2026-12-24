@@ -1,7 +1,12 @@
 <template>
   <AppLayout>
     <div
-      class="max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden p-8">
+      class="max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md p-8">
+      <div class="mb-4">
+        <a :href="route('contents.index', { page: indexPage }) + '#content-' + content.id" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
+          ← Back to listing
+        </a>
+      </div>
       <ul class="divide-y divide-gray-200 dark:divide-gray-700">
         <ContentEntry
           :content="content"
@@ -64,6 +69,10 @@ export default {
     metaTermsMap: {
       type: Object,
       default: () => ({})
+    },
+    indexPage: {
+      type: Number,
+      default: 1
     }
   },
   methods: {
