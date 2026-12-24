@@ -23,6 +23,13 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
+        // While the Vite dev server is running (public/hot exists), assets are
+        // served through it and updated by HMR, so a single stable version
+        // avoids spurious 409s caused by production manifest rebuilds.
+        if (file_exists(public_path('hot'))) {
+            return 'vite-hot';
+        }
+
         return parent::version($request);
     }
 

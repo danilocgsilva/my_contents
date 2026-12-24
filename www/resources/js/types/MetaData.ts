@@ -3,4 +3,5 @@ export interface MetaData {
   metaValue: string;
   isLongText: boolean;
   isFile: boolean;
+  metaDate?: string | null;
 }

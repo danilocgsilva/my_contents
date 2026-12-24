@@ -5,7 +5,7 @@
       <ul class="space-y-1">
         <li v-for="metadata in sortedMetaDatas" v-bind:key="metadata.metaName" :class="['flex gap-2', metadata.isLongText ? 'items-start' : 'items-center']">
           <template v-if="prominentMetaNames?.includes(metadata.metaName)">
-            <span class="text-base font-bold text-gray-700 dark:text-gray-200">{{ metadata.metaName }}:</span>
+            <span :title="metadata.metaDate ?? undefined" class="text-base font-bold text-gray-700 dark:text-gray-200 cursor-help">{{ metadata.metaName }}:</span>
             <RelationLink
               v-if="relationMetaNames?.includes(metadata.metaName)"
               :contentId="metadata.metaValue"
@@ -14,12 +14,12 @@
               :iconRenderMetaNames="iconRenderMetaNames"
               :metaTermsMap="metaTermsMap"
             />
-            <FilePreview v-else-if="metadata.isFile" :url="String(metadata.metaValue)" prominent />
-            <span v-else class="text-base font-bold text-gray-900 dark:text-gray-100">{{ metadata.metaValue }}</span>
+            <FilePreview v-else-if="metadata.isFile" :url="String(metadata.metaValue)" :title="metadata.metaDate ?? undefined" prominent />
+            <span v-else :title="metadata.metaDate ?? undefined" class="text-base font-bold text-gray-900 dark:text-gray-100 cursor-help">{{ metadata.metaValue }}</span>
           </template>
           <template v-else>
-            <span class="text-sm text-gray-400">{{ metadata.metaName }}:</span>
-            <span v-if="metadata.isLongText" class="text-sm text-gray-600 dark:text-gray-400" v-html="toHtmlNewlines(metadata.metaValue)"></span>
+            <span :title="metadata.metaDate ?? undefined" class="text-sm text-gray-400 cursor-help">{{ metadata.metaName }}:</span>
+            <span v-if="metadata.isLongText" :title="metadata.metaDate ?? undefined" class="text-sm text-gray-600 dark:text-gray-400 cursor-help" v-html="toHtmlNewlines(metadata.metaValue)"></span>
             <RelationLink
               v-else-if="relationMetaNames?.includes(metadata.metaName)"
               :contentId="metadata.metaValue"
@@ -28,8 +28,8 @@
               :iconRenderMetaNames="iconRenderMetaNames"
               :metaTermsMap="metaTermsMap"
             />
-            <FilePreview v-else-if="metadata.isFile" :url="String(metadata.metaValue)" />
-            <span v-else class="text-sm text-gray-600 dark:text-gray-400">{{ metadata.metaValue }}</span>
+            <FilePreview v-else-if="metadata.isFile" :url="String(metadata.metaValue)" :title="metadata.metaDate ?? undefined" />
+            <span v-else :title="metadata.metaDate ?? undefined" class="text-sm text-gray-600 dark:text-gray-400 cursor-help">{{ metadata.metaValue }}</span>
           </template>
           <img v-if="iconForMeta(metadata.metaName, String(metadata.metaValue))" :src="iconForMeta(metadata.metaName, String(metadata.metaValue))" class="w-8 h-8 object-contain" />
         </li>

@@ -29,6 +29,7 @@
             <li
               v-for="metadata in sortedMetaDatas"
               :key="metadata.metaName"
+              :title="metadata.metaDate ?? undefined"
               :class="['flex gap-2', metadata.isLongText ? 'items-start' : 'items-center']"
             >
               <template v-if="prominentMetaNames?.includes(metadata.metaName)">
@@ -55,7 +56,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { usePage } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import { Content } from '../types/Content'
 import { MetaData } from '../types/MetaData'
@@ -95,19 +96,36 @@ async function onEnter() {
   if (relatedContent.value || loading.value) return
   loading.value = true
   error.value = false
-  const headers: Record<string, string> = { 'X-Inertia': 'true', 'Accept': 'application/json' }
-  if (page.version) headers['X-Inertia-Version'] = page.version
 
   try {
-    const res = await fetch(route('contents.show', { content: props.contentId }), { headers })
-    if (!res.ok) throw new Error()
-    const json = await res.json()
-    relatedContent.value = json.props.content as Content
+    relatedContent.value = await fetchRelatedContent()
   } catch {
     error.value = true
   } finally {
     loading.value = false
   }
+}
+
+/**
+ * Fetches the related content props as an Inertia JSON request.
+ * A 409 means the browser is holding a stale asset version; reload the
+ * current page once so Inertia refreshes it, then retry.
+ */
+async function fetchRelatedContent(): Promise<Content> {
+  const url = route('contents.show', { content: props.contentId })
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const headers: Record<string, string> = { 'X-Inertia': 'true', Accept: 'application/json' }
+    if (page.version) headers['X-Inertia-Version'] = page.version
+
+    const res = await fetch(url, { headers })
+    if (res.ok) return (await res.json()).props.content as Content
+    if (res.status !== 409) throw new Error(`Request failed with status ${res.status}`)
+
+    await router.reload()
+  }
+
+  throw new Error('Stale Inertia version persisted after reload')
 }
 
 function onLeave() {

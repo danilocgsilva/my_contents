@@ -22,7 +22,8 @@ class MetaData
         public readonly string|int|DateTime $metaValue,
         public readonly int|null $id = null,
         public readonly bool $isLongText = false,
-        public readonly bool $isFile = false
+        public readonly bool $isFile = false,
+        public readonly string|null $metaDate = null
     ) {
     }
 

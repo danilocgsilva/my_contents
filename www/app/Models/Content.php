@@ -24,7 +24,8 @@ class Content extends Model
                 $metaData->value,
                 $metaData->id,
                 $metaData->valueable_type === \App\Models\LongTextMetaData::class,
-                $metaData->valueable_type === \App\Models\FileMetaData::class
+                $metaData->valueable_type === \App\Models\FileMetaData::class,
+                $metaData->created_at?->format('Y-m-d H:i')
             );
             $domainContent->addMeta($metaDataDomain);
         }
