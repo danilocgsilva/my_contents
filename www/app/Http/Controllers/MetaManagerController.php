@@ -23,4 +23,11 @@ class MetaManagerController extends Controller
         $this->metaDataRepository->toggleProminent($request->input('meta_name'));
         return redirect()->route('meta-manager.index');
     }
+
+    public function toggleRenderIcon(Request $request)
+    {
+        $request->validate(['meta_name' => 'required|string']);
+        $this->metaDataRepository->toggleRenderIcon($request->input('meta_name'));
+        return redirect()->route('meta-manager.index');
+    }
 }

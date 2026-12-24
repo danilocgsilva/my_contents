@@ -1,19 +1,24 @@
 <template>
   <li class="py-4 px-6">
-    <div class="flex flex-col justify-between items-start">
+    <div class="flex flex-col items-start gap-2">
       <span class="text-xs text-gray-400 dark:text-gray-500">#{{ content.id }}</span>
-      <div
-        class="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600 dark:text-gray-400"
-      >
-        <ul>
-          <li v-for="metadata in sortedMetaDatas" v-bind:key="metadata.metaName">
-            <span :class="prominentMetaNames?.includes(metadata.metaName) ? 'text-gray-600 dark:text-gray-300 font-bold' : 'text-gray-400'">{{ metadata.metaName }}</span>:
-            <span v-if="metadata.isLongText" v-html="toHtmlNewlines(metadata.metaValue)" :class="{ 'font-bold text-gray-900 dark:text-gray-100': prominentMetaNames?.includes(metadata.metaName) }"></span>
-            <span v-else :class="{ 'font-bold text-gray-900 dark:text-gray-100': prominentMetaNames?.includes(metadata.metaName) }">{{ metadata.metaValue }}</span>
-          </li>
-        </ul>
+      <ul class="space-y-1">
+        <li v-for="metadata in sortedMetaDatas" v-bind:key="metadata.metaName" class="flex items-start gap-2">
+          <template v-if="prominentMetaNames?.includes(metadata.metaName)">
+            <span class="text-base font-bold text-gray-700 dark:text-gray-200">{{ metadata.metaName }}:</span>
+            <span class="text-base font-bold text-gray-900 dark:text-gray-100">{{ metadata.metaValue }}</span>
+          </template>
+          <template v-else>
+            <span class="text-sm text-gray-400">{{ metadata.metaName }}:</span>
+            <span v-if="metadata.isLongText" class="text-sm text-gray-600 dark:text-gray-400" v-html="toHtmlNewlines(metadata.metaValue)"></span>
+            <span v-else class="text-sm text-gray-600 dark:text-gray-400">{{ metadata.metaValue }}</span>
+          </template>
+          <img v-if="iconForMeta(metadata.metaName, String(metadata.metaValue))" :src="iconForMeta(metadata.metaName, String(metadata.metaValue))" class="w-8 h-8 object-contain" />
+        </li>
+      </ul>
+      <div class="mt-2">
+        <slot name="actions"></slot>
       </div>
-      <slot name="actions"></slot>
     </div>
   </li>
 </template>
@@ -28,16 +33,25 @@ const props = defineProps<{
   metaDatas: MetaData[];
   content: Content;
   prominentMetaNames?: string[];
+  iconRenderMetaNames?: string[];
+  metaTermsMap?: Record<string, string>;
 }>();
 
 const sortedMetaDatas = computed(() => {
-  if (!props.prominentMetaNames?.length) return props.metaDatas
   return [...props.metaDatas].sort((a, b) => {
-    const aP = props.prominentMetaNames!.includes(a.metaName) ? 0 : 1
-    const bP = props.prominentMetaNames!.includes(b.metaName) ? 0 : 1
-    return aP - bP
+    const aProminent = props.prominentMetaNames?.includes(a.metaName) ? 0 : 1
+    const bProminent = props.prominentMetaNames?.includes(b.metaName) ? 0 : 1
+    if (aProminent !== bProminent) return aProminent - bProminent
+    const aIcon = iconForMeta(a.metaName, String(a.metaValue)) ? 0 : 1
+    const bIcon = iconForMeta(b.metaName, String(b.metaValue)) ? 0 : 1
+    return aIcon - bIcon
   })
 })
+
+function iconForMeta(metaName: string, value: string): string | null {
+  if (!props.iconRenderMetaNames?.includes(metaName)) return null
+  return props.metaTermsMap?.[value] ?? null
+}
 
 function toHtmlNewlines(value: string): string {
   return value.split('\n').join('<br>')

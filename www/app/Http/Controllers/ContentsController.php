@@ -28,6 +28,8 @@ class ContentsController extends Controller
         );
 
         $prominentMetaNames = $metaDataRepository->prominentMetaNames();
+        $iconRenderMetaNames = $metaDataRepository->iconRenderMetaNames();
+        $metaTermsMap = $metaDataRepository->metaTermsMap();
 
         return Inertia::render('Contents/Index', [
             'contents' => $viewPagination->items,
@@ -38,6 +40,8 @@ class ContentsController extends Controller
             'previousPageNumber' => $viewPagination->previousPageNumber,
             'nextPageNumber' => $viewPagination->nextPageNumber,
             'prominentMetaNames' => $prominentMetaNames,
+            'iconRenderMetaNames' => $iconRenderMetaNames,
+            'metaTermsMap' => $metaTermsMap,
         ]);
     }
 
@@ -52,6 +56,8 @@ class ContentsController extends Controller
 
         $baseUrl = route('contents.search') . '?q=' . urlencode($term);
         $prominentMetaNames = $metaDataRepository->prominentMetaNames();
+        $iconRenderMetaNames = $metaDataRepository->iconRenderMetaNames();
+        $metaTermsMap = $metaDataRepository->metaTermsMap();
 
         return Inertia::render('Contents/Index', [
             'contents' => $viewPagination->items,
@@ -63,6 +69,8 @@ class ContentsController extends Controller
             'nextPageNumber' => $viewPagination->nextPageNumber,
             'searchTerm' => $term,
             'prominentMetaNames' => $prominentMetaNames,
+            'iconRenderMetaNames' => $iconRenderMetaNames,
+            'metaTermsMap' => $metaTermsMap,
         ]);
     }
 

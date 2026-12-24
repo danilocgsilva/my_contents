@@ -20,6 +20,7 @@
           <a :href="route('contents.create')" class="font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Create</a>
           <a :href="route('icons.index')" class="font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Icons</a>
           <a :href="route('meta-manager.index')" class="font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Meta Manager</a>
+          <a :href="route('terms.index')" class="font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Terms</a>
           <form :action="route('contents.search')" method="GET" class="flex items-center gap-1">
             <input
               type="text"
@@ -41,6 +42,7 @@
           <a :href="route('contents.create')" class="block py-2 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Create</a>
           <a :href="route('icons.index')" class="block py-2 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Icons</a>
           <a :href="route('meta-manager.index')" class="block py-2 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Meta Manager</a>
+          <a :href="route('terms.index')" class="block py-2 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Terms</a>
           <form :action="route('contents.search')" method="GET" class="flex items-center gap-1 py-2">
             <input
               type="text"

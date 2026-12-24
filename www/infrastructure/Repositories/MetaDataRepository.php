@@ -7,6 +7,8 @@ namespace Infrastructure\Repositories;
 use Domain\Interfaces\MetaDataRepositoryInterace;
 use Illuminate\Database\Eloquent\Collection;
 use App\Models\MetaData;
+use App\Models\MetaSetting;
+use App\Models\MetaTerm;
 use App\Models\ProminentMeta;
 use Domain\Interfaces\PaginatableInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -64,17 +66,65 @@ class MetaDataRepository implements MetaDataRepositoryInterace, PaginatableInter
     public function metaSummary(): array
     {
         $prominent = ProminentMeta::pluck('meta_name')->flip();
+        $settings  = MetaSetting::pluck('render_icon', 'meta_name');
 
         return MetaData::selectRaw('meta_name, COUNT(*) as occurrences')
             ->groupBy('meta_name')
             ->orderByDesc('occurrences')
             ->get()
             ->map(fn($row) => [
-                'meta_name'   => $row->meta_name,
-                'occurrences' => $row->occurrences,
+                'meta_name'    => $row->meta_name,
+                'occurrences'  => $row->occurrences,
                 'is_prominent' => $prominent->has($row->meta_name),
+                'render_icon'  => (bool) ($settings[$row->meta_name] ?? false),
             ])
             ->toArray();
+    }
+
+    public function toggleRenderIcon(string $metaName): void
+    {
+        $setting = MetaSetting::firstOrCreate(
+            ['meta_name' => $metaName],
+            ['render_icon' => false]
+        );
+        $setting->update(['render_icon' => !$setting->render_icon]);
+    }
+
+    public function iconRenderMetaNames(): array
+    {
+        return MetaSetting::where('render_icon', true)->pluck('meta_name')->toArray();
+    }
+
+    public function allMetaTerms(): array
+    {
+        return MetaTerm::with('icon')->get()->map(fn($t) => [
+            'id'        => $t->id,
+            'value'     => $t->value,
+            'icon_id'   => $t->icon_id,
+            'icon_url'  => $t->icon ? asset('storage/icons/' . $t->icon->filename) : null,
+            'icon_name' => $t->icon?->name,
+        ])->toArray();
+    }
+
+    public function upsertMetaTerm(string $value, int $iconId): void
+    {
+        MetaTerm::updateOrCreate(
+            ['value' => $value],
+            ['icon_id' => $iconId]
+        );
+    }
+
+    public function deleteMetaTerm(int $id): void
+    {
+        MetaTerm::findOrFail($id)->delete();
+    }
+
+    public function metaTermsMap(): array
+    {
+        return MetaTerm::with('icon')->get()
+            ->mapWithKeys(fn($t) => [
+                $t->value => asset('storage/icons/' . $t->icon->filename)
+            ])->toArray();
     }
 
     public function toggleProminent(string $metaName): void

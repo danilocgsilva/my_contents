@@ -18,6 +18,8 @@
           :key="content.id"
           :metaDatas="content.metaDatas"
           :prominentMetaNames="prominentMetaNames"
+          :iconRenderMetaNames="iconRenderMetaNames"
+          :metaTermsMap="metaTermsMap"
         >
           <template #actions>
             <ButtonAnchor :href="route('contents.show', { content: content.id })">
@@ -65,6 +67,14 @@ export default defineComponent({
     prominentMetaNames: {
       type: Array as () => string[],
       default: () => []
+    },
+    iconRenderMetaNames: {
+      type: Array as () => string[],
+      default: () => []
+    },
+    metaTermsMap: {
+      type: Object as () => Record<string, string>,
+      default: () => ({})
     },
     nextPageUrl: {
       type: String,
